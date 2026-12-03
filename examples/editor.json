@@ -1,0 +1,27 @@
+{
+  ":type": "multi-sheet",
+  ":names": ["settings", "cohorts", "starter"],
+  "settings": { "data": [
+    { "key": "name", "value": "Example Market" },
+    { "key": "logo", "value": "" },
+    { "key": "surface", "value": "home" },
+    { "key": "folder", "value": "/app/home" },
+    { "key": "publish", "value": "live" },
+    { "key": "tabs", "value": "Home, Offers, Lists, Account" },
+    { "key": "primary", "value": "#1D5BD6" },
+    { "key": "primary-dark", "value": "#0F2E6B" },
+    { "key": "accent", "value": "#FFD23F" }
+  ] },
+  "cohorts": { "data": [
+    { "key": "new", "label": "New to the app", "rule": "First week after install", "color": "#257DE0" },
+    { "key": "regular", "label": "Regulars", "rule": "Signed in, opens the app most weeks", "color": "#1F9D55" },
+    { "key": "deals", "label": "Deal seekers", "rule": "Opened from an offer email or an ad", "color": "#E8A33D" }
+  ] },
+  "starter": { "data": [
+    { "cohort": "*", "type": "hero", "source": "/", "block": "hero", "button": "Take a look" },
+    { "cohort": "deals", "type": "cards", "source": "/offers", "block": "cards", "count": "4", "layout": "list", "heading": "This week's offers", "button": "Add" },
+    { "cohort": "regular,new", "type": "cards", "source": "/", "block": "cards", "count": "3", "layout": "stack" },
+    { "cohort": "new", "type": "banner", "heading": "Turn on notifications.", "text": "Hear about offers first.", "button": "Turn on", "action": "enable_notifications", "tone": "accent" },
+    { "cohort": "regular", "type": "banner", "heading": "640 points.", "text": "160 more for your next reward.", "button": "Rewards", "action": "open_rewards", "tone": "dark", "progress": "640/800" }
+  ] }
+}

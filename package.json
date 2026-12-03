@@ -1,0 +1,9 @@
+{
+  "name": "a2ui-app-editor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Edit a native app's screens in AEM Experience Workspace and send them as A2UI.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": { "dev": "node dev.mjs" }
+}

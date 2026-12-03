@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>App preview</title>
+<link rel="stylesheet" href="./editor.css">
+</head>
+<body class="app-only">
+<div><div id="phone"></div><p class="caption" id="cap"></p></div>
+<script type="module">
+// Stands in for the native app: it reads its screen as published and draws it with an A2UI renderer.
+// A real app does the same with its own renderer (SwiftUI, Compose, Flutter) and its own catalog.
+import { target, loadSettings, theme } from './site.js';
+import { fromDoc, resolve, messages, pages } from './model.js';
+import { phone, renderer, toast, loadCatalog } from './shell.js';
+
+const q = new URLSearchParams(location.search);
+const t = target(null);
+const say = (s) => { document.getElementById('cap').textContent = s; };
+if (!t) say('Add ?site=org/site to the address.');
+else {
+  const { settings: set, cohorts } = await loadSettings(t, null);
+  const c = cohorts.find((x) => x.key === q.get('cohort')) || cohorts[0];
+  const { catalog } = await loadCatalog(set.catalog);
+  theme(document.documentElement, set);
+  document.title = `${set.name} · ${c.label}`;
+  const ph = phone(document.getElementById('phone'), { name: set.name, logo: set.logo, tabs: set.tabs, label: set.surface });
+  let n = 0;
+  const r = renderer(ph, catalog, (x) => { if (/add|cart/.test(x.name)) { n += 1; ph.querySelector('.count').textContent = n; toast(ph, `Added ${x.context?.item || ''}`); } else toast(ph, `The app handles: ${x.name.replace(/_/g, ' ')}`); });
+  const page = pages(async (path) => { const base = `${set.liveOrigin}${path}`; const res = await fetch(`${base}.plain.html`); return { html: res.ok ? await res.text() : '', base }; });
+  try {
+    const res = await fetch(`${set.liveOrigin}${c.doc}.plain.html`, { cache: 'no-store' });
+    const doc = res.ok ? fromDoc(await res.text()) : { found: false };
+    if (!doc.found) ph.querySelector('.surface').innerHTML = '<p class="empty">Nothing published for this cohort yet.</p>';
+    else { r.restart(messages(await resolve(doc.sections, page), catalog.id, set.surface)); say(`${c.label}: the screen as published, sent as A2UI. Everything between the bars comes from AEM.`); }
+  } catch {
+    ph.querySelector('.surface').innerHTML = '<p class="empty">This page can\'t read the site from here. Serve it from the site itself, or let the site allow it (see the README).</p>';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>App editor</title>
+<link rel="stylesheet" href="./app-editor/editor.css">
+<script src="https://da.live/nx/utils/sdk.js" type="module"></script>
+<script src="./app-editor/editor.js" type="module"></script>
+</head>
+<body>
+<div class="ew">
+  <header class="ew-top">
+    <h1>App editor</h1><span class="crumb" id="site"></span>
+    <span class="pill" id="origin">Loading…</span>
+    <span class="sp"></span>
+    <span class="status-line" id="status" role="status"></span>
+    <button class="b" id="save">Save draft</button>
+    <button class="b primary" id="publish">Publish to the app</button>
+    <details class="more"><summary class="b ghost">More</summary>
+      <div class="menu">
+        <button id="compose">Start again from the starter</button>
+        <a id="open" target="_blank" rel="noopener">Open this screen's document</a>
+        <a id="onphone" target="_blank" rel="noopener">Open the published screen on a phone</a>
+        <hr>
+        <button id="devtoggle" role="menuitemcheckbox" aria-checked="false">Developer view: what the app receives</button>
+      </div>
+    </details>
+  </header>
+
+  <aside class="rail">
+    <h2>Cohorts</h2>
+    <div id="auds" role="radiogroup" aria-label="Cohort"></div>
+    <p class="note"><b>Each cohort gets its own screen.</b> Pick one to edit it.</p>
+    <p class="note"><b>Pictures and prices can come from your web pages.</b> Point a section at a block on a page and it follows the page.</p>
+    <p class="note dev-only" id="where"></p>
+  </aside>
+
+  <main class="stage">
+    <div class="cap"><span><i class="l-shell"></i>The app's own frame: fixed</span><span><i class="l-surf"></i>Your content</span></div>
+    <div id="phone"></div>
+  </main>
+
+  <aside class="side">
+    <div class="tabsel dev-only"><div class="seg" role="radiogroup" aria-label="Panel"><button role="radio" data-pane="sections" aria-checked="true">Content</button><button role="radio" data-pane="stream" aria-checked="false">A2UI messages</button><button role="radio" data-pane="actions" aria-checked="false">Taps</button></div></div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</div>
+</body>
+</html>
