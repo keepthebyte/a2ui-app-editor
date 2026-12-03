@@ -1,7 +1,9 @@
 // Which site the editor works on, how it reads and writes that site's content, and the site's settings.
 //
 // The site is, in order: ?site=org/site, the Experience Workspace context (when the editor is copied into a
-// site's own code), or the host name it is served from (main--site--org.aem.page).
+// site's own code), or the host name it is served from (main--site--org.aem.page or .preview.da.live).
+// Pages are read from main--site--org.preview.da.live, which serves the previewed site and allows any origin
+// to read it, so the editor works wherever it is hosted. Pictures and links keep the site's own aem.page URLs.
 // Content is written through the content store the site uses: Experience Workspace (admin.da.live) or the
 // Source Bus (api.aem.live). Both take the author's own IMS token from the Experience Workspace SDK.
 
@@ -22,7 +24,7 @@ export function target(sdk) {
   const c = sdk?.context;
   if (c?.org && c?.repo && c.repo !== SELF) return { org: c.org, site: c.repo };
   const h = location.hostname.split('.')[0].split('--');
-  if (h.length === 3 && /\.aem\.(page|live)$/.test(location.hostname) && h[1] !== SELF) return { org: h[2], site: h[1] };
+  if (h.length === 3 && /\.(aem\.(page|live)|preview\.da\.live)$/.test(location.hostname) && h[1] !== SELF) return { org: h[2], site: h[1] };
   return null;
 }
 
@@ -78,6 +80,8 @@ export const DEFAULTS = {
 };
 export const DEFAULT_COHORTS = [{ key: 'everyone', label: 'Everyone', rule: 'Everyone who opens the app', color: '#1D5BD6' }];
 
+export const readOrigin = (t) => `https://main--${t.site}--${t.org}.preview.da.live`;
+
 const rowsOf = (j) => {
   if (!j || typeof j !== 'object') return {};
   if (j[':type'] === 'multi-sheet') return Object.fromEntries((j[':names'] || []).map((n) => [n, j[n]?.data || []]));
@@ -89,8 +93,8 @@ export function settingsFrom(json, t) {
   const sh = rowsOf(json);
   const set = { ...DEFAULTS };
   (sh.settings || []).map(lower).forEach((r) => { if (r.key && r.value !== undefined && r.value !== '') set[r.key.toLowerCase()] = r.value; });
-  set.origin = q.get('origin') || set.origin || `https://main--${t.site}--${t.org}.aem.page`;
-  set.liveOrigin = set.publish === 'preview' ? set.origin : `https://main--${t.site}--${t.org}.aem.live`;
+  set.origin = set.origin || `https://main--${t.site}--${t.org}.aem.page`;
+  set.read = q.get('origin') || readOrigin(t);
   set.tabs = String(set.tabs).split(',').map((s) => s.trim()).filter(Boolean).slice(0, 5);
   const folder = set.folder.replace(/\/$/, '');
   const cohorts = (sh.cohorts || []).map(lower).filter((r) => r.key).map((r) => ({
@@ -110,7 +114,7 @@ export async function loadSettings(t, st) {
   const path = q.get('config') || '/app/editor.json';
   const tries = [];
   if (st?.auth) tries.push(() => fetch(st.source(path), { headers: st.auth, cache: 'no-store' }));
-  tries.push(() => fetch(`${q.get('origin') || `https://main--${t.site}--${t.org}.aem.page`}${path}`, { cache: 'no-store' }));
+  tries.push(() => fetch(`${q.get('origin') || readOrigin(t)}${path}`, { cache: 'no-store' }));
   for (const go of tries) {
     try {
       const r = await go();

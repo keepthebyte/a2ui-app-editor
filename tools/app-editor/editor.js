@@ -32,11 +32,11 @@ const cohort = () => cohorts.find((c) => c.key === st.cohort);
 theme(document.documentElement, set);
 document.title = `App editor · ${set.name}`;
 
-// the site's web pages: read from the site; if the browser may not read it from here, from its source
+// the site's web pages, as previewed; if they can't be read, their source (unpublished) through the session
 const page = pages(async (path) => {
   const base = `${set.origin}${path}`;
   try {
-    const r = await fetch(`${base}.plain.html`);
+    const r = await fetch(`${set.read}${path}.plain.html`);
     if (r.ok) return { html: await r.text(), base, via: 'site' };
   } catch { /* cross-origin: try the source */ }
   if (S.auth) {
@@ -53,7 +53,7 @@ async function load({ starter = false } = {}) {
   let got = null;
   if (!starter) {
     try {
-      const r = S.auth ? await fetch(S.source(`${c.doc}.html`), { headers: S.auth, cache: 'no-store' }) : await fetch(`${set.origin}${c.doc}.plain.html`, { cache: 'no-store' });
+      const r = S.auth ? await fetch(S.source(`${c.doc}.html`), { headers: S.auth, cache: 'no-store' }) : await fetch(`${set.read}${c.doc}.plain.html`, { cache: 'no-store' });
       if (r.ok) got = fromDoc(await r.text());
     } catch { /* a fresh draft */ }
   }
@@ -148,7 +148,7 @@ function secView(s, i) {
 let timer;
 async function refresh(i, input) {
   const fresh = (await resolve([st.sections[i]], page)).sections[0];
-  const layoutChanged = st.model.sections[i]?.layout !== fresh.layout || st.model.sections[i]?.items?.length !== fresh.items?.length || st.model.sections[i]?.found !== fresh.found;
+  const layoutChanged = !ph.querySelector('a2ui-surface') || st.model.sections[i]?.layout !== fresh.layout || st.model.sections[i]?.items?.length !== fresh.items?.length || st.model.sections[i]?.found !== fresh.found;
   st.model.sections[i] = fresh;
   st.dirty = true; if (st.origin === 'saved' && S.auth) $('#origin').textContent = 'Changes not saved';
   if (input) input.closest('.sec').querySelector('.sec-t small').textContent = fresh.heading || fresh.text || '';
@@ -165,10 +165,11 @@ $('#pane').addEventListener('input', (e) => {
 });
 async function relayout() {
   st.dirty = true;
-  send({ version: '1.0', updateComponents: { surfaceId: surface, components: components(st.model) } });
-  send({ version: '1.0', updateDataModel: { surfaceId: surface, path: '/', value: st.model } });
+  // the phone redraws from scratch (the surface may not exist yet); the log shows what an app already showing it receives
+  logMsg({ version: '1.0', updateComponents: { surfaceId: surface, components: components(st.model) } }, 'Edit');
+  logMsg({ version: '1.0', updateDataModel: { surfaceId: surface, path: '/', value: st.model } }, 'Edit');
   const focus = document.activeElement?.id;
-  r.restart(messages(st.model, CATALOG, surface)); draw();
+  render(false); draw();
   if (focus) { const el = document.getElementById(focus); el?.focus(); el?.setSelectionRange?.(el.value.length, el.value.length); }
 }
 const NEW = {

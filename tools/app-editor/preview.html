@@ -30,14 +30,14 @@ else {
   const ph = phone(document.getElementById('phone'), { name: set.name, logo: set.logo, tabs: set.tabs, label: set.surface });
   let n = 0;
   const r = renderer(ph, catalog, (x) => { if (/add|cart/.test(x.name)) { n += 1; ph.querySelector('.count').textContent = n; toast(ph, `Added ${x.context?.item || ''}`); } else toast(ph, `The app handles: ${x.name.replace(/_/g, ' ')}`); });
-  const page = pages(async (path) => { const base = `${set.liveOrigin}${path}`; const res = await fetch(`${base}.plain.html`); return { html: res.ok ? await res.text() : '', base }; });
+  const page = pages(async (path) => { const res = await fetch(`${set.read}${path}.plain.html`); return { html: res.ok ? await res.text() : '', base: `${set.origin}${path}` }; });
   try {
-    const res = await fetch(`${set.liveOrigin}${c.doc}.plain.html`, { cache: 'no-store' });
+    const res = await fetch(`${set.read}${c.doc}.plain.html`, { cache: 'no-store' });
     const doc = res.ok ? fromDoc(await res.text()) : { found: false };
     if (!doc.found) ph.querySelector('.surface').innerHTML = '<p class="empty">Nothing published for this cohort yet.</p>';
     else { r.restart(messages(await resolve(doc.sections, page), catalog.id, set.surface)); say(`${c.label}: the screen as published, sent as A2UI. Everything between the bars comes from AEM.`); }
   } catch {
-    ph.querySelector('.surface').innerHTML = '<p class="empty">This page can\'t read the site from here. Serve it from the site itself, or let the site allow it (see the README).</p>';
+    ph.querySelector('.surface').innerHTML = '<p class="empty">Couldn\'t read the site.</p>';
   }
 }
 </script>

@@ -40,21 +40,14 @@ To list it on your site's Apps page, add a row to the **apps** sheet in your sit
 | App editor | Edit the app's screens per cohort | `https://da.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?site={org}/{site}` |
 
 Or copy `tools/app-editor.html` and `tools/app-editor/` into your site's own code. The editor then works on
-the site it is served from, with no `?site=`, and reads the site's pages from the same origin.
+the site it is served from, with no `?site=`.
 
 ### Reading your web pages
 
-The editor reads a page's blocks from `https://main--{site}--{org}.aem.page/{path}.plain.html`. When the
-editor is served from another origin, the browser blocks that request unless the site allows it. In that case
-the editor reads the page's **source** through the content API instead, with your session. The result is the
-page's unpublished state, and the section is marked "unpublished source". To read the published pages, do one
-of these:
-
-- copy the editor into your site's code (see above), or
-- add an `access-control-allow-origin` header for `/**` in your site's
-  [headers configuration](https://www.aem.live/docs/custom-headers).
-
-The phone preview (`preview.html`) is not signed in, so it needs one of the two.
+The editor reads a page's blocks from `https://main--{site}--{org}.preview.da.live/{path}.plain.html`. That's the
+previewed site, which any origin may read, so the editor works wherever it is hosted. Pictures and links in
+the screen keep the site's own `aem.page` URLs. If a page can't be read that way, the editor reads its
+source through your session instead, and marks the section "unpublished source".
 
 ## Settings
 
@@ -144,8 +137,8 @@ node dev.mjs {org}/{site} [--port 3000] [--config ./editor.json]
 open "http://localhost:3000/tools/app-editor.html?site={org}/{site}&origin=http://localhost:3000"
 ```
 
-`dev.mjs` serves this repo and passes every other path to the site's aem.page, so pages are read from the
-same origin. Outside Experience Workspace the editor isn't signed in, so it shows published screens and lets
+`dev.mjs` serves this repo and passes every other path to the site's aem.page, so you can try a local
+`--config` sheet. Outside Experience Workspace the editor isn't signed in, so it shows published screens and lets
 you try edits, but it can't save. Test a branch in Experience Workspace with
 `https://da.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?ref={branch}&site={org}/{site}`.
 
