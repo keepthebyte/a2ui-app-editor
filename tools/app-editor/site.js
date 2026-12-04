@@ -8,6 +8,18 @@
 // Source Bus (api.aem.live). Both take the author's own IMS token from the Experience Workspace SDK.
 
 const SELF = 'a2ui-app-editor';
+
+// Experience Workspace runs at da.live and author.aem.live. Links back into it (browse, the document) go to
+// the one that frames the editor, from its frame ancestors or the referrer; da.live when neither says.
+const EW_HOSTS = ['https://da.live', 'https://author.aem.live'];
+export function ewOrigin(
+  ancestors = [...(globalThis.location?.ancestorOrigins || [])],
+  referrer = globalThis.document?.referrer || '',
+) {
+  let from = '';
+  try { from = referrer ? new URL(referrer).origin : ''; } catch { /* not a URL */ }
+  return [...ancestors, from].find((o) => EW_HOSTS.includes(o)) || EW_HOSTS[0];
+}
 const q = new URLSearchParams(location.search);
 
 export async function connect() {
@@ -31,20 +43,22 @@ export function target(sdk) {
 export function store(t, kind, token) {
   const auth = token ? { Authorization: `Bearer ${token}` } : null;
   const api = `https://api.aem.live/${t.org}/sites/${t.site}`;
+  const ew = ewOrigin();
+  const browse = (folder) => `${ew}/#/${t.org}/${t.site}${folder}`;
   const urls = kind === 'da'
     ? {
       source: (p) => `https://admin.da.live/source/${t.org}/${t.site}${p}`,
       preview: (p) => `https://admin.hlx.page/preview/${t.org}/${t.site}/main${p}`,
       live: (p) => `https://admin.hlx.page/live/${t.org}/${t.site}/main${p}`,
-      edit: (p) => `https://da.live/edit#/${t.org}/${t.site}${p}`,
+      edit: (p) => `${ew}/edit#/${t.org}/${t.site}${p}`,
     }
     : {
       source: (p) => `${api}/source${p}`,
       preview: (p) => `${api}/preview${p}`,
       live: (p) => `${api}/live${p}`,
-      edit: (p) => `https://da.live/canvas#/${t.org}/${t.site}${p}`,
+      edit: (p) => `${ew}/canvas#/${t.org}/${t.site}${p}`,
     };
-  return { kind, auth, ...urls };
+  return { kind, auth, browse, ...urls };
 }
 
 // Source Bus if the site answers there, otherwise Experience Workspace (DA). ?store= or the store setting wins.

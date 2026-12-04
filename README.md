@@ -18,6 +18,9 @@ The app draws them with its own components.
   removing a section sends `updateComponents`. Turn on the developer view to see each message.
 - **Saved and published like a page.** Screens are ordinary documents on the site. Saving and publishing use
   the author's own Experience Workspace session.
+- **Back to the site's files.** "‹ home" in the header opens the screen's folder in Experience Workspace's
+  file browser, saving any edits first. Links stay on the host the editor was opened from: `da.live` or
+  `author.aem.live`.
 
 This is a first version, meant as a starting point. The phone draws the screen with a **sample catalog** in
 the browser. A real app replaces it with its own renderer (SwiftUI, Jetpack Compose, Flutter) and its own

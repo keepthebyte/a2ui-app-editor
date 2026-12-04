@@ -4,7 +4,7 @@ import { phone, renderer, toast, loadCatalog } from './shell.js';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
-const st = { cohort: q.get('cohort'), pane: 'sections', sections: [], model: null, origin: 'new', dirty: false, log: [], taps: [], dev: false };
+const st = { cohort: q.get('cohort'), pane: 'sections', sections: [], model: null, origin: 'new', dirty: false, edited: false, log: [], taps: [], dev: false };
 
 // ---------- no site: ask for one ----------
 function pick() {
@@ -49,7 +49,7 @@ const page = pages(async (path) => {
 // ---------- load: the saved document if there is one, else the starter ----------
 async function load({ starter = false } = {}) {
   const c = cohort();
-  st.dirty = false; st.log = []; page.forget();
+  st.dirty = false; st.edited = false; st.log = []; page.forget();
   let got = null;
   if (!starter) {
     try {
@@ -108,6 +108,10 @@ function draw() {
   $('#save').title = can ? 'Save your changes without changing the app' : 'Open the editor in Experience Workspace to save';
   $('#publish').title = can ? 'People in this cohort see it the next time the app loads the screen' : 'Open the editor in Experience Workspace to publish';
   $('#open').href = S.edit(c.doc);
+  // back to this screen's folder in the Experience Workspace file browser
+  const folder = c.doc.slice(0, c.doc.lastIndexOf('/'));
+  $('#back').href = S.browse(folder);
+  $('#back-name').textContent = folder.split('/').pop() || t.site;
   $('#onphone').href = `${new URL('./app-editor/preview.html', location.href).pathname}?site=${t.org}/${t.site}&cohort=${encodeURIComponent(c.key)}`;
   $('#compose').disabled = !c.sections.length;
   $('#where').innerHTML = `Site <code>${esc(t.org)}/${esc(t.site)}</code> · ${kind === 'da' ? 'Experience Workspace' : 'Source Bus'} · document <code>${esc(c.doc)}</code> · settings ${configFrom ? `<code>${esc(configFrom)}</code>` : 'defaults (no settings sheet)'} · catalog ${custom ? `<code>${esc(set.catalog)}</code>` : 'sample'}`;
@@ -133,7 +137,7 @@ function secView(s, i) {
   const thumb = s.image || s.items?.find((x) => x.image)?.image;
   const from = s.source && s.block
     ? (s.found
-      ? `<p class="src">${s.type === 'hero' ? 'Picture' : `${s.items.length} item${s.items.length === 1 ? '' : 's'}`} from <a href="${esc(set.origin)}${esc(s.source)}" target="_blank" rel="noopener">${esc(s.source)}</a>${s.via === 'source' ? ' (unpublished source)' : ''}. Change them on that page.</p>`
+      ? `<p class="src">${s.type === 'hero' ? 'Picture' : `${s.items?.length || 0} item${s.items?.length === 1 ? '' : 's'}`} from <a href="${esc(set.origin)}${esc(s.source)}" target="_blank" rel="noopener">${esc(s.source)}</a>${s.via === 'source' ? ' (unpublished source)' : ''}. Change them on that page.</p>`
       : `<p class="src missing">No <code>${esc(s.block)}</code> block on ${esc(s.source)}.</p>`)
     : '';
   const fields = EDITABLE[s.type].map((k) => `<div class="fld"><label for="f${i}${k}">${LABEL[k]}</label><input id="f${i}${k}" data-i="${i}" data-k="${k}" value="${esc(src[k] ?? '')}" placeholder="${esc(s[k] && src[k] === undefined ? s[k] : '')}"></div>`).join('');
@@ -150,7 +154,7 @@ async function refresh(i, input) {
   const fresh = (await resolve([st.sections[i]], page)).sections[0];
   const layoutChanged = !ph.querySelector('a2ui-surface') || st.model.sections[i]?.layout !== fresh.layout || st.model.sections[i]?.items?.length !== fresh.items?.length || st.model.sections[i]?.found !== fresh.found;
   st.model.sections[i] = fresh;
-  st.dirty = true; if (st.origin === 'saved' && S.auth) $('#origin').textContent = 'Changes not saved';
+  st.dirty = true; st.edited = true; if (st.origin === 'saved' && S.auth) $('#origin').textContent = 'Changes not saved';
   if (input) input.closest('.sec').querySelector('.sec-t small').textContent = fresh.heading || fresh.text || '';
   if (layoutChanged) { await relayout(); return; }
   send({ version: '1.0', updateDataModel: { surfaceId: surface, path: `/sections/${i}`, value: fresh } });
@@ -164,7 +168,7 @@ $('#pane').addEventListener('input', (e) => {
   else refresh(+i, e.target);
 });
 async function relayout() {
-  st.dirty = true;
+  st.dirty = true; st.edited = true;
   // the phone redraws from scratch (the surface may not exist yet); the log shows what an app already showing it receives
   logMsg({ version: '1.0', updateComponents: { surfaceId: surface, components: components(st.model) } }, 'Edit');
   logMsg({ version: '1.0', updateDataModel: { surfaceId: surface, path: '/', value: st.model } }, 'Edit');
@@ -206,6 +210,14 @@ document.addEventListener('click', async (e) => {
   else if (b.id === 'publish') await publish();
 });
 
+// Going back to the file browser keeps the author's edits: save first, then leave. Untouched drafts aren't written.
+$('#back').addEventListener('click', async (e) => {
+  if (!st.edited || !S.auth) return;
+  e.preventDefault();
+  if (!(await save())) return;
+  try { window.top.location.href = $('#back').href; } catch { status('Saved. Select the folder link again to go back.'); }
+});
+
 async function save() {
   const c = cohort();
   status('Saving…');
@@ -214,7 +226,7 @@ async function save() {
     ? (() => { const fd = new FormData(); fd.append('data', new Blob([body], { type: 'text/html' })); return { method: 'PUT', headers: S.auth, body: fd }; })()
     : { method: 'PUT', headers: { ...S.auth, 'Content-Type': 'text/html' }, body };
   const res = await fetch(S.source(`${c.doc}.html`), opts);
-  if (res.ok) { st.origin = 'saved'; st.dirty = false; draw(); status(`Saved · ${new Date().toLocaleTimeString()}`); } else status(`Couldn't save (${res.status}). Try again.`);
+  if (res.ok) { st.origin = 'saved'; st.dirty = false; st.edited = false; draw(); status(`Saved · ${new Date().toLocaleTimeString()}`); } else status(`Couldn't save (${res.status}). Try again.`);
   return res.ok;
 }
 async function publish() {
