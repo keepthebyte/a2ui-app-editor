@@ -25,7 +25,7 @@ const q = new URLSearchParams(location.search);
 export async function connect() {
   if (window.self === window.top) return null;
   try {
-    const { default: DA_SDK } = await import('https://da.live/nx/utils/sdk.js');
+    const { default: DA_SDK } = await import(`${ewOrigin()}/nx/utils/sdk.js`);
     return await Promise.race([DA_SDK, new Promise((r) => { setTimeout(() => r(null), 4000); })]);
   } catch { return null; }
 }

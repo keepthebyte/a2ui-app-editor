@@ -34,8 +34,6 @@ code { font: 12px ui-monospace, Menlo, monospace; }
 
 /* ---------- the editor ---------- */
 .ew { display: grid; grid-template-columns: 240px minmax(440px, 1fr) 420px; grid-template-rows: auto 1fr; height: 100vh; }
-.ew-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--ew-line); }
-.ew-top h1 { font-size: 15px; margin: 0; font-weight: 700; } .ew-top .crumb { color: var(--ew-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp { flex: 1; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: #F0F0EC; color: var(--ew-muted); white-space: nowrap; }
 .pill.new { background: #EEF0FF; color: #2D49C7; } .pill.saved { background: #FFF6D6; color: #7A5B00; } .pill.live { background: #E3F4E8; color: #116B33; } .pill.warn { background: #FDECEA; color: #A3261B; }
@@ -49,7 +47,7 @@ code { font: 12px ui-monospace, Menlo, monospace; }
 .seg.sm button { padding: 4px 11px; font-size: 12px; }
 .status-line { font-size: 12px; color: var(--ew-muted); }
 
-.rail { background: #fff; border-right: 1px solid var(--ew-line); padding: 14px 10px; overflow: auto; }
+.rail { background: #fff; padding: 14px 10px; overflow: auto; }
 .rail h2 { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--ew-muted); margin: 6px 8px 8px; font-weight: 700; }
 .aud { display: grid; grid-template-columns: 10px 1fr; gap: 2px 10px; width: 100%; text-align: left; border: 0; background: none; padding: 10px; border-radius: 10px; }
 .aud:hover { background: #F5F5F2; } .aud[aria-checked='true'] { background: #EEF0FF; }
@@ -69,7 +67,7 @@ code { font: 12px ui-monospace, Menlo, monospace; }
 .ew .slot:hover, .ew .slot.flash { outline-color: var(--ew-blue); }
 body.dev .ew .slot-tag { display: block; position: sticky; top: 6px; z-index: 2; margin: 6px 10px -26px auto; width: max-content; padding: 2px 9px; border-radius: 999px; background: var(--ew-blue); color: #fff; font: 600 11px var(--ui); }
 
-.side { background: #fff; border-left: 1px solid var(--ew-line); display: flex; flex-direction: column; min-height: 0; }
+.side { background: #fff; display: flex; flex-direction: column; min-height: 0; }
 .side .tabsel { padding: 12px 14px 0; }
 .side .pane { flex: 1; overflow: auto; padding: 10px 14px 20px; }
 .explain { font-size: 12.5px; color: var(--ew-muted); margin: 2px 0 12px; line-height: 1.5; }
@@ -123,9 +121,87 @@ body.dev .tabsel.dev-only { display: block !important; }
 .app-only .caption { color: #BDBDB5; font-size: 13px; margin-top: 14px; text-align: center; max-width: 414px; }
 @media (max-width: 500px) { .app-only { background: var(--app-bg); } .app-only .phone { width: 100vw; height: 100dvh; border: 0; border-radius: 0; } .app-only .caption { display: none; } }
 
-/* back to the Experience Workspace file browser, as SC Studio's "‹ folder ›" */
-.ew-top .back-nav { display: flex; align-items: center; gap: 8px; margin-right: -4px; }
-.ew-top .back { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: var(--ew-muted); text-decoration: none; }
-.ew-top .back:hover { color: var(--ew-ink); text-decoration: underline; text-underline-offset: 2px; }
-.ew-top .back:focus-visible { outline: 2px solid var(--ew-blue); outline-offset: 2px; border-radius: 4px; }
-.ew-top .back-nav .sep { color: var(--ew-muted); }
+/* ---------- Experience Workspace canvas parity ----------
+   The page editor (author.aem.live/canvas) is the reference: white cards on the workspace grey,
+   a 48px toolbar on the editor card (open-left-panel, then what you are editing, the version
+   actions at the right), and side panels that close from their own header.
+   The workspace header bar belongs to the shell, so back and Publish live on the toolbar. */
+:root {
+  --ew-bg: #f8f8f8; --ew-line: #e1e1e1; --ew-ink: #292929; --ew-muted: #6d6d6d; --ew-hover: #e9e9e9; --ew-soft: #e5f0fe;
+  --ui: adobe-clean, 'Adobe Clean', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body { background: var(--ew-bg); color: var(--ew-ink); }
+.ew { display: flex; gap: 12px; height: 100vh; padding: 0 0 12px; }
+.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: #fff; border-radius: 16px; }
+.card[hidden] { display: none; }
+.rail { flex: 0 0 280px; padding: 0; border: 0; overflow: hidden; }
+.editor { flex: 1; }
+.side { flex: 0 0 380px; border: 0; }
+
+/* icons: Spectrum 2 workflow icons (the ones the page editor uses), tinted with currentColor */
+.i { display: block; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--m) center / 20px 20px no-repeat; mask: var(--m) center / 20px 20px no-repeat; }
+.i-close { --m: url(icons/close.svg); } .i-splitleft { --m: url(icons/splitleft.svg); } .i-splitright { --m: url(icons/splitright.svg); }
+.i-more { --m: url(icons/more.svg); } .i-send { --m: url(icons/send.svg); } .i-devicephone { --m: url(icons/devicephone.svg); }
+.i-chevronup { --m: url(icons/chevronup.svg); } .i-chevrondown { --m: url(icons/chevrondown.svg); } .i-delete { --m: url(icons/delete.svg); }
+.i-refresh { --m: url(icons/refresh.svg); } .i-code { --m: url(icons/code.svg); }
+.ib { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ew-ink); cursor: pointer; }
+.ib:hover, .more[open] > .ib { background: var(--ew-hover); }
+.ib[hidden] { display: none; }
+
+/* panel header: title or tabs at the left, close at the right */
+.ph { display: flex; flex: none; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--ew-line); }
+.ph .sp { flex: 1; }
+.rail .ph h2 { flex: 1; margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ew-ink); }
+.rbody { flex: 1; overflow: auto; padding: 8px; }
+.ptabs { display: flex; gap: 4px; }
+.ptabs button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ew-ink); font-size: 12px; }
+.ptabs button:hover { background: var(--ew-hover); }
+.ptabs button[aria-checked='true'] { background: var(--ew-ink); color: #f8f8f8; }
+
+/* editor toolbar */
+.bar { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; height: 48px; padding: 0 12px; border-bottom: 1px solid var(--ew-line); }
+.bl, .br { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.br { justify-content: flex-end; }
+.back-nav { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; white-space: nowrap; }
+.back-nav b { overflow: hidden; text-overflow: ellipsis; }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: var(--ew-ink); text-decoration: none; }
+.back:hover { text-decoration: underline; text-underline-offset: 2px; }
+.back-nav .sep { color: var(--ew-muted); }
+.bar .pill { padding: 3px 10px; font-size: 12px; }
+.status-line { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+
+/* S2 controls */
+.seg { padding: 2px; border-radius: 8px; background: var(--ew-hover); }
+.seg button { height: 24px; padding: 0 9px; border-radius: 7px; color: var(--ew-ink); font-size: 12px; font-weight: 500; }
+.seg button[aria-checked='true'] { box-shadow: none; }
+.seg.sm button { height: 24px; padding: 0 9px; font-size: 12px; }
+.b { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--ew-hover); color: var(--ew-ink); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.b:hover { background: #dadada; }
+.b.primary { padding: 0 12px; background: #3b63fb; color: #fff; }
+.b.primary:hover { background: #274dea; }
+.more summary.ib::after { display: none; }
+.menu { min-width: 320px; padding: 4px; border-radius: 8px; }
+.menu button, .menu a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; font-size: 14px; }
+.menu button:hover, .menu a:hover { background: var(--ew-hover); }
+.menu .i { color: var(--ew-muted); }
+
+/* stage: the phone on the editor card */
+.stage { flex: 1; min-height: 0; padding-top: 44px; background: #fff; }
+.stage .cap { top: 12px; }
+.stage { display: grid; place-items: start center; overflow: auto; padding: 44px 20px 20px; }
+
+/* cohorts, like rows in the file browser */
+.aud { padding: 8px 10px; border-radius: 8px; }
+.aud:hover { background: var(--ew-bg); }
+.aud[aria-checked='true'] { background: var(--ew-soft); }
+.rail .note { margin: 16px 10px 0; }
+
+/* content panel */
+.side .pane { padding: 12px; }
+.sec { border-radius: 8px; }
+.sec-h .ic { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 8px; color: var(--ew-ink); }
+.sec-h .ic:hover { background: var(--ew-hover); }
+.sec-h .ic .i { width: 18px; height: 18px; -webkit-mask-size: 18px; mask-size: 18px; }
+.fld input { height: 32px; border: 1px solid #d5d5d5; }
+.fld input:hover { border-color: #b1b1b1; }
+body.solo .ew { padding: 12px; }

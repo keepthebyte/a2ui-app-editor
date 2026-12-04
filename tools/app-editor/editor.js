@@ -17,6 +17,8 @@ function pick() {
   });
 }
 
+// on its own (not framed by Experience Workspace), keep the workspace's margin around the cards
+if (window.self === window.top) document.body.classList.add('solo');
 const sdk = await connect();
 const t = target(sdk);
 if (!t) { pick(); throw new Error('No site chosen'); }
@@ -98,7 +100,8 @@ const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>
 
 function draw() {
   const c = cohort();
-  $('#site').textContent = `${set.name} › ${surface} › ${c.label}`;
+  $('#site').textContent = c.label;
+  $('#site').title = `${set.name} › ${surface} › ${c.label}`;
   $('#auds').innerHTML = cohorts.map((a) => `<button class="aud" role="radio" data-aud="${esc(a.key)}" aria-checked="${a.key === st.cohort}"><i style="background:${esc(a.color)}"></i><b>${esc(a.label)}</b>${a.rule ? `<small>${esc(a.rule)}</small>` : ''}</button>`).join('');
   const can = !!S.auth;
   const O = { new: ['new', 'New draft · not saved'], saved: ['saved', 'Saved draft'] };
@@ -144,7 +147,7 @@ function secView(s, i) {
   const where = s.type === 'banner' ? '' : `<div class="fld pair"><label for="f${i}source">From page</label><input id="f${i}source" data-i="${i}" data-k="source" value="${esc(src.source || '')}" placeholder="/path"><input data-i="${i}" data-k="block" value="${esc(src.block || '')}" placeholder="block name" aria-label="Block"></div>`;
   const layout = s.type !== 'cards' ? '' : `<div class="fld"><label>Show as</label><div class="seg sm" role="radiogroup" aria-label="Show as">${Object.entries(LAYOUTS).filter(([v]) => v !== 'tabs' || s.labels).map(([v, l]) => `<button role="radio" data-i="${i}" data-set="layout" data-v="${v}" aria-checked="${s.layout === v}">${l}</button>`).join('')}</div></div>
     <div class="fld"><label>How many</label><div class="seg sm" role="radiogroup" aria-label="How many">${[2, 3, 4, 5, 7].map((v) => `<button role="radio" data-i="${i}" data-set="count" data-v="${v}" aria-checked="${(+src.count || 4) === v}">${v}</button>`).join('')}</div></div>`;
-  const tools = `<button class="ic" data-mv="${i}:-1" ${i ? '' : 'disabled'} title="Move up" aria-label="Move up">↑</button><button class="ic" data-mv="${i}:1" ${i < n - 1 ? '' : 'disabled'} title="Move down" aria-label="Move down">↓</button><button class="ic" data-rm="${i}" title="Remove from this screen" aria-label="Remove">✕</button>`;
+  const tools = `<button class="ic" data-mv="${i}:-1" ${i ? '' : 'disabled'} title="Move up" aria-label="Move up"><i class="i i-chevronup"></i></button><button class="ic" data-mv="${i}:1" ${i < n - 1 ? '' : 'disabled'} title="Move down" aria-label="Move down"><i class="i i-chevrondown"></i></button><button class="ic" data-rm="${i}" title="Remove from this screen" aria-label="Remove"><i class="i i-delete"></i></button>`;
   return `<div class="sec" data-sec="${i}"><div class="sec-h">${thumb ? `<img class="th" src="${esc(thumb)}" alt="">` : `<span class="th">${ico(kind)}</span>`}<div class="sec-t"><b>${kind}</b><small>${esc(s.heading || s.text || '')}</small></div><span class="sp"></span>${tools}</div>${from}${fields}${where}${layout}<code class="dev-only tech">app-${s.type} · component s${i}${s.block ? ` · ${esc(s.source)} › ${esc(s.block)}` : ''}</code></div>`;
 }
 
@@ -196,6 +199,14 @@ $('#pane').addEventListener('mouseover', (e) => ph.querySelector('.slot').classL
 $('#pane').addEventListener('mouseleave', () => ph.querySelector('.slot').classList.remove('flash'));
 
 const status = (s) => { $('#status').textContent = s; };
+// Show or hide a side panel, as Experience Workspace's canvas does: the panel closes from its own header;
+// while it is closed, the editor's toolbar shows the button that opens it again.
+function panel(side, show) {
+  $(`#${side}`).hidden = !show;
+  $(`#open-${side}`).hidden = show;
+  fit();
+  $(show ? `#close-${side}` : `#open-${side}`).focus();
+}
 document.addEventListener('click', async (e) => {
   if (!e.target.closest('.more')) $('.more').open = false;
   const b = e.target.closest('button'); if (!b || b.closest('#pane')) return;
@@ -206,6 +217,7 @@ document.addEventListener('click', async (e) => {
   } else if (b.dataset.pane) { st.pane = b.dataset.pane; document.querySelectorAll('[data-pane]').forEach((x) => x.setAttribute('aria-checked', x === b)); pane(); }
   else if (b.id === 'compose') { await load({ starter: true }); status('Started again from the starter. Save to keep it.'); }
   else if (b.id === 'devtoggle') { st.dev = !st.dev; document.body.classList.toggle('dev', st.dev); b.setAttribute('aria-checked', st.dev); if (!st.dev) { st.pane = 'sections'; document.querySelectorAll('[data-pane]').forEach((x) => x.setAttribute('aria-checked', x.dataset.pane === 'sections')); } pane(); }
+  else if (/^(open|close)-(left|right)$/.test(b.id)) panel(b.id.split('-')[1], b.id.startsWith('open'));
   else if (b.id === 'save') await save();
   else if (b.id === 'publish') await publish();
 });
