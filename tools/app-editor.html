@@ -6,46 +6,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>App editor</title>
+<link rel="stylesheet" href="https://use.typekit.net/evk7lzt.css">
 <link rel="stylesheet" href="./app-editor/editor.css">
 <script src="https://da.live/nx/utils/sdk.js" type="module"></script>
 <script src="./app-editor/editor.js" type="module"></script>
 </head>
 <body>
 <div class="ew">
-  <header class="ew-top">
-    <nav class="back-nav" aria-label="Back"><a class="back" id="back" href="https://da.live/" target="_top"><span aria-hidden="true">‹</span> <span id="back-name">site</span></a><span class="sep" aria-hidden="true">›</span></nav>
-    <h1>App editor</h1><span class="crumb" id="site"></span>
-    <span class="pill" id="origin">Loading…</span>
-    <span class="sp"></span>
-    <span class="status-line" id="status" role="status"></span>
-    <button class="b" id="save">Save draft</button>
-    <button class="b primary" id="publish">Publish to the app</button>
-    <details class="more"><summary class="b ghost">More</summary>
-      <div class="menu">
-        <button id="compose">Start again from the starter</button>
-        <a id="open" target="_blank" rel="noopener">Open this screen's document</a>
-        <a id="onphone" target="_blank" rel="noopener">Open the published screen on a phone</a>
-        <hr>
-        <button id="devtoggle" role="menuitemcheckbox" aria-checked="false">Developer view: what the app receives</button>
-      </div>
-    </details>
-  </header>
-
-  <aside class="rail">
-    <h2>Cohorts</h2>
-    <div id="auds" role="radiogroup" aria-label="Cohort"></div>
-    <p class="note"><b>Each cohort gets its own screen.</b> Pick one to edit it.</p>
-    <p class="note"><b>Pictures and prices can come from your web pages.</b> Point a section at a block on a page and it follows the page.</p>
-    <p class="note dev-only" id="where"></p>
+  <aside class="card rail" id="left" aria-label="Cohorts">
+    <div class="ph"><h2>Cohorts</h2><button class="ib" id="close-left" title="Close panel" aria-label="Close the cohorts panel"><i class="i i-close"></i></button></div>
+    <div class="rbody">
+      <div id="auds" role="radiogroup" aria-label="Cohort"></div>
+      <p class="note"><b>Each cohort gets its own screen.</b> Pick one to edit it.</p>
+      <p class="note"><b>Pictures and prices can come from your web pages.</b> Point a section at a block on a page and it follows the page.</p>
+      <p class="note dev-only" id="where"></p>
+    </div>
   </aside>
 
-  <main class="stage">
-    <div class="cap"><span><i class="l-shell"></i>The app's own frame: fixed</span><span><i class="l-surf"></i>Your content</span></div>
-    <div id="phone"></div>
-  </main>
+  <section class="card editor" aria-label="App editor">
+    <header class="bar">
+      <div class="bl">
+        <button class="ib" id="open-left" title="Show cohorts" aria-label="Show the cohorts panel" hidden><i class="i i-splitleft"></i></button>
+        <nav class="back-nav" aria-label="Back"><a class="back" id="back" href="https://da.live/" target="_top"><span aria-hidden="true">‹</span> <span id="back-name">site</span></a><span class="sep" aria-hidden="true">›</span><b id="site"></b></nav>
+        <span class="pill" id="origin">Loading…</span>
+      </div>
+      <div class="br">
+        <span class="status-line" id="status" role="status"></span>
+        <a class="ib" id="onphone" target="_blank" rel="noopener" title="Open the published screen on a phone" aria-label="Open the published screen on a phone"><i class="i i-devicephone"></i></a>
+        <details class="more"><summary class="ib" title="More" aria-label="More"><i class="i i-more"></i></summary>
+          <div class="menu">
+            <button id="compose"><i class="i i-refresh"></i>Start again from the starter</button>
+            <a id="open" target="_blank" rel="noopener"><i class="i i-splitleft"></i>Open this screen's document</a>
+            <hr>
+            <button id="devtoggle" role="menuitemcheckbox" aria-checked="false"><i class="i i-code"></i>Developer view: what the app receives</button>
+          </div>
+        </details>
+        <button class="b" id="save">Save draft</button>
+        <button class="b primary" id="publish"><i class="i i-send"></i>Publish</button>
+        <button class="ib" id="open-right" title="Show content" aria-label="Show the content panel" hidden><i class="i i-splitright"></i></button>
+      </div>
+    </header>
+    <main class="stage">
+      <div class="cap"><span><i class="l-shell"></i>The app's own frame: fixed</span><span><i class="l-surf"></i>Your content</span></div>
+      <div id="phone"></div>
+    </main>
+  </section>
 
-  <aside class="side">
-    <div class="tabsel dev-only"><div class="seg" role="radiogroup" aria-label="Panel"><button role="radio" data-pane="sections" aria-checked="true">Content</button><button role="radio" data-pane="stream" aria-checked="false">A2UI messages</button><button role="radio" data-pane="actions" aria-checked="false">Taps</button></div></div>
+  <aside class="card side" id="right" aria-label="Content">
+    <div class="ph">
+      <div class="ptabs" role="radiogroup" aria-label="Panel"><button role="radio" data-pane="sections" aria-checked="true">Content</button><button class="dev-only" role="radio" data-pane="stream" aria-checked="false">A2UI messages</button><button class="dev-only" role="radio" data-pane="actions" aria-checked="false">Taps</button></div>
+      <span class="sp"></span>
+      <button class="ib" id="close-right" title="Close panel" aria-label="Close the content panel"><i class="i i-splitright"></i></button>
+    </div>
     <div class="pane" id="pane"></div>
   </aside>
 </div>

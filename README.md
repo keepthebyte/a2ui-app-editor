@@ -9,7 +9,7 @@ app ships a **catalog** of its own native components once, and the screen is sen
 in which order, with which words and pictures. Authors change the layout and the words here, per cohort.
 The app draws them with its own components.
 
-![The editor: cohorts on the left, the phone in the middle, the sections on the right](docs/editor.png)
+![The editor: cohorts on the left, the phone in the middle, the sections on the right, as cards like Experience Workspace's page editor](docs/editor.png)
 
 - **One screen per cohort.** Each cohort, such as new users, regulars or deal seekers, has its own document.
 - **Reuse the website.** A section can point at a block on a web page. Pictures, titles and prices are read
@@ -18,7 +18,11 @@ The app draws them with its own components.
   removing a section sends `updateComponents`. Turn on the developer view to see each message.
 - **Saved and published like a page.** Screens are ordinary documents on the site. Saving and publishing use
   the author's own Experience Workspace session.
-- **Back to the site's files.** "‹ home" in the header opens the screen's folder in Experience Workspace's
+- **Laid out like Experience Workspace's page editor.** Cohorts and content sit in side panels that close
+  from their own header; the toolbar holds the back link, phone preview, more actions and Publish, with the
+  same Spectrum 2 icons the page editor uses. Apps can't add to the workspace's header bar, so these stay on
+  the toolbar.
+- **Back to the site's files.** "‹ home" on the toolbar opens the screen's folder in Experience Workspace's
   file browser, saving any edits first. Links stay on the host the editor was opened from: `da.live` or
   `author.aem.live`.
 
