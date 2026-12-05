@@ -9,9 +9,10 @@
 
 const SELF = 'a2ui-app-editor';
 
-// Experience Workspace runs at da.live and author.aem.live. Links back into it (browse, the document) go to
-// the one that frames the editor, from its frame ancestors or the referrer; da.live when neither says.
-const EW_HOSTS = ['https://da.live', 'https://author.aem.live'];
+// Experience Workspace runs at author.aem.live and da.live. Links back into it (browse, the document) go to
+// the one that frames the editor, from its frame ancestors or the referrer; author.aem.live when neither
+// says. The SDK is loaded from that host too (connect).
+const EW_HOSTS = ['https://author.aem.live', 'https://da.live'];
 export function ewOrigin(
   ancestors = [...(globalThis.location?.ancestorOrigins || [])],
   referrer = globalThis.document?.referrer || '',
