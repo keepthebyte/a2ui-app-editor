@@ -23,8 +23,8 @@ The app draws them with its own components.
   same Spectrum 2 icons the page editor uses. Apps can't add to the workspace's header bar, so these stay on
   the toolbar.
 - **Back to the site's files.** "‹ home" on the toolbar opens the screen's folder in Experience Workspace's
-  file browser, saving any edits first. Links stay on the host the editor was opened from: `da.live` or
-  `author.aem.live`.
+  file browser, saving any edits first. Links stay on the host the editor was opened from: `author.aem.live`
+  or `da.live` (`author.aem.live` when it can't tell).
 
 This is a first version, meant as a starting point. The phone draws the screen with a **sample catalog** in
 the browser. A real app replaces it with its own renderer (SwiftUI, Jetpack Compose, Flutter) and its own
@@ -36,15 +36,15 @@ The editor is an [Experience Workspace app](https://www.aem.live/docs/ew/develop
 for your site:
 
 ```
-https://da.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?site={org}/{site}
+https://author.aem.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?site={org}/{site}
 ```
 
 To list it on your site's Apps page, add a row to the **apps** sheet in your site's config
-(`https://da.live/config#/{org}/{site}/`):
+(`https://author.aem.live/config#/{org}/{site}/`):
 
 | title | description | path |
 |---|---|---|
-| App editor | Edit the app's screens per cohort | `https://da.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?site={org}/{site}` |
+| App editor | Edit the app's screens per cohort | `https://author.aem.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?site={org}/{site}` |
 
 Or copy `tools/app-editor.html` and `tools/app-editor/` into your site's own code. The editor then works on
 the site it is served from, with no `?site=`.
@@ -147,7 +147,7 @@ open "http://localhost:3000/tools/app-editor.html?site={org}/{site}&origin=http:
 `dev.mjs` serves this repo and passes every other path to the site's aem.page, so you can try a local
 `--config` sheet. Outside Experience Workspace the editor isn't signed in, so it shows published screens and lets
 you try edits, but it can't save. Test a branch in Experience Workspace with
-`https://da.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?ref={branch}&site={org}/{site}`.
+`https://author.aem.live/app/keepthebyte/a2ui-app-editor/tools/app-editor?ref={branch}&site={org}/{site}`.
 
 No build and no dependencies: plain ES modules. The A2UI renderer (`@a2ui/web_core`, `@a2ui/lit`) loads from
 esm.sh.
